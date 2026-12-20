@@ -3,7 +3,9 @@ package main
 import (
 	"log/slog"
 	"os"
+	"runtime"
 
+	"github.com/bits-engine/bits-ecs/common/workerpool"
 	"github.com/bits-engine/bits-ecs/world"
 )
 
@@ -13,7 +15,7 @@ func main() {
 
 	// Creating new world
 	w := world.New(&world.Conf{
-		WorkersCount: 4,
+		WorkerPool: workerpool.NewDefaultWorkerPool(runtime.NumCPU()),
 	})
 
 	// Adding some systems

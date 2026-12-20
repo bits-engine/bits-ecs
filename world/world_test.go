@@ -3,12 +3,13 @@ package world_test
 import (
 	"testing"
 
+	"github.com/bits-engine/bits-ecs/common/workerpool"
 	"github.com/bits-engine/bits-ecs/world"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestWorld_Schedules(t *testing.T) {
-	w := world.New(&world.Conf{WorkersCount: 2})
+	w := world.New(&world.Conf{workerpool.NewDefaultWorkerPool(2)})
 
 	assert.NotNil(t, w.Sched(world.ScheduleStartup))
 	assert.NotNil(t, w.Sched(world.ScheduleUpdate))
@@ -58,7 +59,7 @@ func (s *SysC) Run(w *world.World) {
 }
 
 func TestScheduler_Run(t *testing.T) {
-	w := world.New(&world.Conf{WorkersCount: 2})
+	w := world.New(&world.Conf{workerpool.NewDefaultWorkerPool(2)})
 
 	out := make(chan string, 6)
 

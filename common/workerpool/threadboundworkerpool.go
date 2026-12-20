@@ -5,13 +5,6 @@ import (
 	"sync"
 )
 
-type Task func()
-
-type job struct {
-	t  Task
-	wg *sync.WaitGroup
-}
-
 type worker struct {
 	input chan job
 }
@@ -52,12 +45,12 @@ func (w *worker) Stop() {
 	close(w.input)
 }
 
-type WorkerPool struct {
+type ThreadBoundWorkerPool struct {
 	workers       []*worker
 	roundRobinIDX int
 }
 
-func New(workersCount int) *WorkerPool {
+func NewThreadBoundWorkerPool(workersCount int) *ThreadBoundWorkerPool {
 	if workersCount <= 0 {
 		panic("worker count can not be <= 0")
 	}
@@ -69,13 +62,13 @@ func New(workersCount int) *WorkerPool {
 		workers = append(workers, w)
 	}
 
-	return &WorkerPool{
+	return &ThreadBoundWorkerPool{
 		workers:       workers,
 		roundRobinIDX: 0,
 	}
 }
 
-func (wp *WorkerPool) nextWorkerIDX() int {
+func (wp *ThreadBoundWorkerPool) nextWorkerIDX() int {
 	idx := wp.roundRobinIDX
 	wp.roundRobinIDX++
 	wp.roundRobinIDX = wp.roundRobinIDX % len(wp.workers)
@@ -83,20 +76,20 @@ func (wp *WorkerPool) nextWorkerIDX() int {
 	return idx
 }
 
-func (wp *WorkerPool) WorkerCount() int {
+func (wp *ThreadBoundWorkerPool) WorkerCount() int {
 	return len(wp.workers)
 }
 
-func (wp *WorkerPool) Stop() {
+func (wp *ThreadBoundWorkerPool) Stop() {
 	for _, w := range wp.workers {
 		w.Stop()
 	}
 }
 
-func (wp *WorkerPool) AddTo(workerID int, t Task, wg *sync.WaitGroup) {
+func (wp *ThreadBoundWorkerPool) AddTo(workerID int, t Task, wg *sync.WaitGroup) {
 	wp.workers[workerID].AddWG(t, wg)
 }
 
-func (wp *WorkerPool) Add(t Task, wg *sync.WaitGroup) {
+func (wp *ThreadBoundWorkerPool) Add(t Task, wg *sync.WaitGroup) {
 	wp.workers[wp.nextWorkerIDX()].AddWG(t, wg)
 }

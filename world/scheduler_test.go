@@ -3,6 +3,7 @@ package world
 import (
 	"testing"
 
+	"github.com/bits-engine/bits-ecs/common/workerpool"
 	"github.com/bits-engine/bits-ecs/component"
 	"github.com/bits-engine/bits-ecs/resource"
 	"github.com/stretchr/testify/assert"
@@ -66,7 +67,7 @@ func (s *SysExclusive) Run(w *World) {
 }
 
 func TestScheduler_AddSystem(t *testing.T) {
-	w := New(&Conf{WorkersCount: 2})
+	w := New(&Conf{workerpool.NewDefaultWorkerPool(2)})
 	cs := w.CS()
 	rs := w.RS()
 
@@ -94,7 +95,7 @@ func TestScheduler_AddSystem(t *testing.T) {
 }
 
 func TestScheduler_Run(t *testing.T) {
-	w := New(&Conf{WorkersCount: 2})
+	w := New(&Conf{workerpool.NewDefaultWorkerPool(2)})
 	cs := w.CS()
 	rs := w.RS()
 

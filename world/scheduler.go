@@ -20,11 +20,11 @@ type Scheduler struct {
 	systemIDX       map[SystemID]int
 	executionLayers []executionLayer
 	w               *World
-	wp              *workerpool.WorkerPool
+	wp              workerpool.WorkerPool
 	wg              *sync.WaitGroup
 }
 
-func NewScheduler(w *World, wp *workerpool.WorkerPool) *Scheduler {
+func NewScheduler(w *World, wp workerpool.WorkerPool) *Scheduler {
 	return &Scheduler{
 		systemIDX: map[SystemID]int{},
 		w:         w,

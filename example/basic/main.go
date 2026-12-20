@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"runtime"
 
+	"github.com/bits-engine/bits-ecs/common/workerpool"
 	"github.com/bits-engine/bits-ecs/component"
 	"github.com/bits-engine/bits-ecs/logging"
 	"github.com/bits-engine/bits-ecs/resource"
@@ -16,7 +17,7 @@ func main() {
 	// Creating new world
 	w := world.New(&world.Conf{
 		// It is better to select worker count based on avarage number of parallel systems executed
-		WorkersCount: runtime.NumCPU(),
+		WorkerPool: workerpool.NewDefaultWorkerPool(runtime.NumCPU()),
 	})
 
 	// Registering components and resources

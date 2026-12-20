@@ -10,47 +10,47 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-type res struct {
+type defaultworkerpoolres struct {
 	value int
 }
 
-func newwp(count int) *workerpool.WorkerPool {
-	return workerpool.New(count)
+func newdefaultwp(count int) workerpool.WorkerPool {
+	return workerpool.NewThreadBoundWorkerPool(count)
 }
 
-func TestWP_3Tasks(t *testing.T) {
-	wp := newwp(runtime.NumCPU())
+func TestDWP_3Tasks(t *testing.T) {
+	wp := newdefaultwp(runtime.NumCPU())
 	taskDuration := 100 * time.Millisecond
 	startTime := time.Now()
 
-	out := make(chan res, 3)
+	out := make(chan defaultworkerpoolres, 3)
 	wg := &sync.WaitGroup{}
 
 	wp.Add(
 		func() {
 			time.Sleep(taskDuration)
-			out <- res{value: 0}
+			out <- defaultworkerpoolres{value: 0}
 		},
 		wg,
 	)
 	wp.Add(
 		func() {
 			time.Sleep(taskDuration)
-			out <- res{value: 1}
+			out <- defaultworkerpoolres{value: 1}
 		},
 		wg,
 	)
 	wp.Add(
 		func() {
 			time.Sleep(taskDuration)
-			out <- res{value: 3}
+			out <- defaultworkerpoolres{value: 3}
 		},
 		wg,
 	)
 
 	wg.Wait()
 	close(out)
-	resList := make([]res, 0, 3)
+	resList := make([]defaultworkerpoolres, 0, 3)
 	for msg := range out {
 		resList = append(resList, msg)
 	}
@@ -68,19 +68,19 @@ func TestWP_3Tasks(t *testing.T) {
 	wp.Stop()
 }
 
-func TestWP_3TasksOnOneWorker(t *testing.T) {
-	wp := newwp(runtime.NumCPU())
+func TestDWP_3TasksOnOneWorker(t *testing.T) {
+	wp := newdefaultwp(runtime.NumCPU())
 	taskDuration := 100 * time.Millisecond
 	startTime := time.Now()
 
-	out := make(chan res, 3)
+	out := make(chan defaultworkerpoolres, 3)
 	wg := &sync.WaitGroup{}
 
 	wp.AddTo(
 		0,
 		func() {
 			time.Sleep(taskDuration)
-			out <- res{value: 0}
+			out <- defaultworkerpoolres{value: 0}
 		},
 		wg,
 	)
@@ -88,7 +88,7 @@ func TestWP_3TasksOnOneWorker(t *testing.T) {
 		0,
 		func() {
 			time.Sleep(taskDuration)
-			out <- res{value: 1}
+			out <- defaultworkerpoolres{value: 1}
 		},
 		wg,
 	)
@@ -96,14 +96,14 @@ func TestWP_3TasksOnOneWorker(t *testing.T) {
 		0,
 		func() {
 			time.Sleep(taskDuration)
-			out <- res{value: 3}
+			out <- defaultworkerpoolres{value: 3}
 		},
 		wg,
 	)
 
 	wg.Wait()
 	close(out)
-	resList := make([]res, 0, 3)
+	resList := make([]defaultworkerpoolres, 0, 3)
 	for msg := range out {
 		resList = append(resList, msg)
 	}
@@ -117,3 +117,4 @@ func TestWP_3TasksOnOneWorker(t *testing.T) {
 
 	wp.Stop()
 }
+

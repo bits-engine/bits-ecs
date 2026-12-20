@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/bits-engine/bits-ecs/common/workerpool"
 	"github.com/bits-engine/bits-ecs/component"
 )
 
@@ -31,7 +32,7 @@ func newTestNode(id SystemID, before, after []SystemID, access *compiledAccessCo
 // newTestScheduler registers nodes directly (bypassing Add/AddMany, which
 // require a *World) and keeps systemIDX in sync, exactly like addNoRebuild does.
 func newTestScheduler(nodes ...*systemNode) *Scheduler {
-	w := New(&Conf{WorkersCount: 2})
+	w := New(&Conf{workerpool.NewDefaultWorkerPool(2)})
 	s := w.schedulers[0]
 	for _, n := range nodes {
 		s.systems = append(s.systems, n)

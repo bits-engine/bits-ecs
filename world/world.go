@@ -22,23 +22,21 @@ type World struct {
 	rs            *resource.ResourceStorage
 	schedulers    []*Scheduler
 	isRunning     bool
-	wp            *workerpool.WorkerPool
+	wp            workerpool.WorkerPool
 }
 
 func New(conf *Conf) *World {
-	wp := workerpool.New(conf.WorkersCount)
-
 	w := &World{
 		cs:        component.NewComponentStorage(),
 		rs:        resource.NewResourceStorage(),
 		isRunning: false,
-		wp:        wp,
+		wp:        conf.WorkerPool,
 	}
 
 	w.schedulers = []*Scheduler{
-		NewScheduler(w, wp),
-		NewScheduler(w, wp),
-		NewScheduler(w, wp),
+		NewScheduler(w, w.wp),
+		NewScheduler(w, w.wp),
+		NewScheduler(w, w.wp),
 	}
 
 	return w

@@ -63,7 +63,7 @@ func compileFilter(f *Filter) *compiledFilter {
 }
 
 type filtersTable struct {
-	filters map[FilterID]*compiledFilter
+	filters   map[FilterID]*compiledFilter
 	idCounter FilterID
 }
 

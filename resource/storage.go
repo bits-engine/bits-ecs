@@ -41,20 +41,6 @@ func Has[T any](rs *ResourceStorage, typ *ResourceType[T]) bool {
 	return true
 }
 
-// Get gets reference of resource in world.
-//
-// Can be used to read/write resource.
-// 
-// If component is not presented, second return value will be false.
-func Get[T any](rs *ResourceStorage, typ *ResourceType[T]) (*T, bool) {
-	res, exists := rs.resources[typ.ID()]
-	if !exists {
-		return nil, false
-	}
-
-	return res.(*T), true
-}
-
 // Remove removes resource from world.
 func Remove[T any](rs *ResourceStorage, typ *ResourceType[T]) bool {
 	if !Has(rs, typ) {
@@ -63,4 +49,18 @@ func Remove[T any](rs *ResourceStorage, typ *ResourceType[T]) bool {
 
 	delete(rs.resources, typ.ID())
 	return true
+}
+
+// Get gets reference of resource in world.
+//
+// Can be used to read/write resource.
+//
+// If component is not presented, second return value will be false.
+func Get[T any](rs *ResourceStorage, typ *ResourceType[T]) (*T, bool) {
+	res, exists := rs.resources[typ.ID()]
+	if !exists {
+		return nil, false
+	}
+
+	return res.(*T), true
 }

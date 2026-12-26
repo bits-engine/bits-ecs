@@ -8,7 +8,7 @@ import (
 
 // queryResult represents a filtered list of entities that matched filter.
 type queryResult struct {
-	cs *ComponentStorage
+	cs           *ComponentStorage
 	entitiesList []entity.Entity
 	currentIDx   int
 }
@@ -16,7 +16,7 @@ type queryResult struct {
 func newQueryResult(cs *ComponentStorage, entitiesList []entity.Entity) *queryResult {
 	return &queryResult{
 		entitiesList: entitiesList,
-		cs: cs,
+		cs:           cs,
 		currentIDx:   -1,
 	}
 }

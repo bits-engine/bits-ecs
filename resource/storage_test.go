@@ -5,6 +5,7 @@ import (
 
 	"github.com/bits-engine/bits-ecs/resource"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type RA struct {
@@ -81,4 +82,46 @@ func TestResourceStorage_SetGetUpdate(t *testing.T) {
 	assert.True(t, exists)
 	assert.Equal(t, ra.X, 100)
 	assert.Equal(t, ra.Y, 78.78)
+}
+
+func TestResourceStorage_GenericAPI(t *testing.T) {
+	rs := resource.NewResourceStorage()
+	RAT := rs.Register[RA]()
+	RBT := rs.Register[RB]()
+	assert.NotEqual(t, RAT.ID(), RBT.ID())
+
+	assert.False(t, rs.Has(RAT))
+	ra, exists := rs.Get(RAT)
+	assert.False(t, exists)
+	assert.Nil(t, ra)
+	assert.False(t, rs.Remove(RAT))
+
+	rs.Set(RAT, RA{X: 13})
+	rs.Set(RBT, RB{X: 76})
+	assert.True(t, rs.Has(RAT))
+	assert.True(t, rs.Has(RBT))
+	ra, exists = rs.Get(RAT)
+	require.True(t, exists)
+	require.NotNil(t, ra)
+	assert.Equal(t, RA{X: 13}, *ra)
+	ra.Y = 4.2
+	ra, exists = rs.Get(RAT)
+	assert.True(t, exists)
+	assert.Equal(t, &RA{X: 13, Y: 4.2}, ra)
+
+	rs.Set(RAT, RA{X: 100})
+	ra, exists = rs.Get(RAT)
+	assert.True(t, exists)
+	assert.Equal(t, &RA{X: 100}, ra)
+
+	assert.True(t, rs.Remove(RAT))
+	assert.False(t, rs.Remove(RAT))
+	assert.False(t, rs.Has(RAT))
+	ra, exists = rs.Get(RAT)
+	assert.False(t, exists)
+	assert.Nil(t, ra)
+	assert.True(t, rs.Has(RBT))
+	rb, exists := rs.Get(RBT)
+	assert.True(t, exists)
+	assert.Equal(t, &RB{X: 76}, rb)
 }

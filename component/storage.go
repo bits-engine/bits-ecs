@@ -121,7 +121,7 @@ func SetMany(cs *ComponentStorage, ent entity.Entity, setters ...componentSetter
 // Get gets reference of entity's component.
 //
 // Can be used to read/write component.
-// 
+//
 // If component is not presented on entity, second return value will be false.
 func Get[T any](
 	cs *ComponentStorage,
